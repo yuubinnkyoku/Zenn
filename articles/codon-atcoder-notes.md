@@ -575,15 +575,12 @@ for i in range(n - 1):
     graph[a].append(b)
     graph[b].append(a)
 ```
-## 深さ探索（DFS）
+## 深さ優先探索（DFS）
 Codonはクラスや辞書の扱いも高速です。`deque` は `collections` からインポートします。
 
 - DFS (Stack)
 ```python
-n=7
-graph=[]
-
-def dfs_stack(start, n, graph):
+def dfs(start, n, graph):
     # 距離が必要なら dist = [-1] * n_nodes などにする
     visited = [False] * n
     stack = [start]
@@ -599,7 +596,7 @@ def dfs_stack(start, n, graph):
                 # --- ここで追加時の処理 ---
                 print(f"Found: {v} (from {u})")
 
-dfs_stack(0, n, graph)
+dfs(0, n, graph)
 ```
 - DFS(Stack)+経路復元
 ```python
@@ -802,7 +799,7 @@ def dfs(si: int, sj: int):
 
 dfs(0, 0)
 ```
-## 幅探索（BFS）
+## 幅優先探索（BFS）
 
 重みがないとき
 
@@ -2550,11 +2547,16 @@ image: https://opengraph.githubassets.com/cb4ce75615ea41bd429793d7b9c326a4feaece
 - 後退解析
 状態をノードとして有向グラフで表す(どちらの手番かも書き込む)
 ある状態にあるとき、そこから出ている辺のうちどれかをプレイヤーが選択するとその先の状態に移動する
-後ろから、「その手番の人にとって最適に行動したとき勝てるか負けるか」を書き込んでいく↔相手の負け状態に1つでも行ければ勝ち、そうでなければ負け
+後ろから、「その手番の人にとって最適に行動したとき勝てるか負けるか」を書き込んでいく↔**相手の負け状態に1つでも行ければ勝ち、そうでなければ負け**
 計算量はO(n+m)
-- 手またはコンピュータで実験して規則性を見つける
+- 手またはコンピュータで**実験して規則性を見つける**
+  →証明する(任意のWinに相手のLoseが1つ以上存在する,Lose→Loseはない)
 	- Nim
-	  
+	  山を1つ選び1つ以上の石を交互に取る、最後の石を取れば勝ち
+	  全ての山の**xor**が0なら先手負けで1なら先手勝ち
+- Grundy数
+  SのGrundy数は、Sから行ける全ての状態のGrundy数の**mex**
+  
 # Codon固有の注意
 
 ## Codonでの注意
