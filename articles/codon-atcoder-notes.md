@@ -769,6 +769,28 @@ def find_cycle_directed(n, graph):
 
     return cycle
 ```
+- DFS(グリッド)
+```python
+h, w = [int(_) for _ in input().split()]
+l = [input() for _ in range(h)]
+
+dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+
+def dfs(si: int, sj: int):
+    visited = [[False] * w for _ in range(h)]
+    stack = [(si, sj)]
+    visited[si][sj] = True
+    while stack:
+        i, j = stack.pop()
+        # (i,j) を訪問したときの処理
+        for di, dj in dirs:
+            ni, nj = i + di, j + dj
+            if 0 <= ni < h and 0 <= nj < w and not visited[ni][nj] and l[ni][nj] != "#":
+                visited[ni][nj] = True # 積むときに訪問済みにする！
+                stack.append((ni, nj))
+
+dfs(0, 0)
+```
 ## 幅探索（BFS）
 
 重みがないとき
@@ -803,7 +825,6 @@ print(bfs(0))
 ```python
 from collections import deque
 
-h, w = map(int, input().split())
 l = [input() for _ in range(h)]
 dist = [[-1] * w for _ in range(h)]
 q = deque()
@@ -2513,6 +2534,13 @@ host: github.com
 favicon: https://github.githubassets.com/favicons/favicon.svg
 image: https://opengraph.githubassets.com/cb4ce75615ea41bd429793d7b9c326a4feaece26f4d3f74425a4578d531333b8/tatyam-prime/SortedSet
 ```
+# ゲーム理論
+二人零和有限確定完全情報ゲーム
+- 後退解析
+状態をノードとして有向グラフで表す(どちらの手番かも書き込む)
+ある状態にあるとき、そこから出ている辺のうちどれかをプレイヤーが選択するとその先の状態に移動する
+後ろから、「その手番の人にとって最適に行動したとき勝てるか負けるか」を書き込んでいく↔相手の負け状態に1つでも行ければ勝ち、そうでなければ負け
+計算量はO(n+m)
 
 # Codon固有の注意
 
