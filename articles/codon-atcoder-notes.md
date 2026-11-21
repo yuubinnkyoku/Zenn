@@ -2292,7 +2292,7 @@ print(mo_distinct(a, queries))
 
 - 文字列の圧縮
 ```python
-def rle(s: str) -> list[tuple[str, int]]:
+def rle(s):
     n = len(s)
     res = []
     l = 0
@@ -2301,25 +2301,6 @@ def rle(s: str) -> list[tuple[str, int]]:
         while r < n and s[l] == s[r]:
             r += 1
         res.append((s[l], r - l))
-        l = r
-    return res
-
-s = input()
-print(rle(s))
-```
-
-- リストの圧縮
-
-```python
-def rle_list(a: list[int]) -> list[tuple[int, int]]:
-    res = []
-    l = 0
-    n = len(a)
-    while l < n:
-        r = l + 1
-        while r < n and a[l] == a[r]:
-            r += 1
-        res.append((a[l], r - l))
         l = r
     return res
 ```
