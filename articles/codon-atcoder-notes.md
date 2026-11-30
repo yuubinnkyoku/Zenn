@@ -125,7 +125,7 @@ x = s.pop() #適当に1つ取り出して削除
 s.update({4, 5}) #リスト/集合で追加
 s.difference_update([5, 6]) #リスト/集合で消去  エラーにならない
 ```
-
+Codonの場合、discardやpopした場所には **「削除済み（トゥームストーン）」の印** が書かれるので、削除しまくった後にinやadd、popしようとすると **消した分まで走査** してしまうので遅い
 `set` の包含判定は `in` で1つずつ見るより、集合演算を使うと短く書けます。
 ```python
 s1 = {1, 2}
@@ -548,8 +548,7 @@ graph = [[] for _ in range(n)]
 
 for i in range(m):
     a, b = [int(_) for _ in input().split()]
-    a -= 1
-    b -= 1
+    a -= 1;b -= 1
     graph[a].append(b)
     graph[b].append(a)
 
@@ -635,6 +634,7 @@ path = dfs_with_path(0, 4, N, adj)
 print(*path) # 出力例: 0 3 6 4 (順序は隣接リストの並び順依存)
 ```
 - DFS(再帰)
+  Codonなら動くがPyPyだと動かないみたいな場合もあるので、互換性気にするならStackの方が良い
 ```python
 n = 7
 graph = [[1, 2, 3],[0],[5, 0],[6, 0],[6],[2],[3, 4]]
