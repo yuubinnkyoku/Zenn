@@ -1323,6 +1323,75 @@ b, dist = farthest_weighted(a, graph)
 diameter = dist[b]
 print(diameter)
 ```
+## 木DP
+計算量： $O(N)$（頂点ごとの状態数を $K$ とすると $O(NK)$）
+
+適当な頂点を根として木を根付き木とみなし、**「葉の計算結果を集めて親の値を決める（帰りがけ順）」** DP
+木には閉路がないので、`visited` 配列を持たなくても**直前の親 `p` に戻らないようにするだけ**で全頂点を1回ずつ訪問できる
+
+- 部分木のサイズを求める
+```python
+# n: 頂点数, graph: 0-indexedの無向木の隣接リスト
+sub_size = [1] * n  # 自分自身を含めるので初期値は1
+
+def dfs(u: int, p: int):
+    for v in graph[u]:
+        if v == p:
+            continue
+        dfs(v, u)
+        # 帰りがけに子 v の情報を親 u に集約する
+        sub_size[u] += sub_size[v]
+
+dfs(0, -1)
+print(sub_size)
+```
+
+- 状態を持つ木DP（最大独立集合：頂点を選ぶ / 選ばない）
+隣り合う頂点を同時に選べない条件で、選べる頂点数の最大値（重み付きなら `dp1[u] = weight[u]` にする）を求める典型パターン。
+`dp[u][2]` の2次元配列より、1次元配列を状態数ぶん用意するほうがCodonでは高速で書きやすい。
+```python
+# dp0[u]: 頂点 u を「選ばない」ときの u の部分木での最大値
+# dp1[u]: 頂点 u を「選ぶ」ときの u の部分木での最大値
+dp0 = [0] * n
+dp1 = [1] * n
+
+def dfs(u: int, p: int):
+    for v in graph[u]:
+        if v == p:
+            continue
+        dfs(v, u)
+        # u を選ばないなら、子 v は選んでも選ばなくてもよい
+        dp0[u] += max(dp0[v], dp1[v])
+        # u を選ぶなら、子 v は選べない
+        dp1[u] += dp0[v]
+
+dfs(0, -1)
+print(max(dp0[0], dp1[0]))
+```
+
+- 非再帰で書く場合（帰りがけ順をスタックで作る）
+行きがけ順 `order` をスタックで作ってから `reversed(order)` で回すと、必ず「子 → 親」の順番で処理できる。
+```python
+parent = [-1] * n
+order = []
+stack = [0]
+
+while stack:
+    u = stack.pop()
+    order.append(u)
+    for v in graph[u]:
+        if v == parent[u]:
+            continue
+        parent[v] = u
+        stack.append(v)
+
+sub_size = [1] * n
+# 葉側から根に向かって集計
+for u in reversed(order):
+    p = parent[u]
+    if p != -1:
+        sub_size[p] += sub_size[u]
+```
 
 # 数学・数え上げ
 ## ソート
