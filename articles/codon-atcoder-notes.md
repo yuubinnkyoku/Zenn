@@ -583,20 +583,19 @@ Codonはクラスや辞書の扱いも高速です。`deque` は `collections` �
 - DFS (Stack)
 ```python
 def dfs(start, n, graph):
-    # 距離が必要なら dist = [-1] * n_nodes などにする
-    visited = [False] * n
-    stack = [start]
-    visited[start] = True
-    print(f"Visit: {start}") 
+  visited = [False] * n
+  stack = [start]
+  visited[start] = True
+  print(f"Visit: {start}") 
 
-    while stack:
-        u = stack.pop()
-        for v in graph[u]:
-            if not visited[v]:
-                visited[v] = True
-                stack.append(v)
-                # --- ここで追加時の処理 ---
-                print(f"Found: {v} (from {u})")
+  while stack:
+    u = stack.pop()
+    for v in graph[u]:
+      if not visited[v]:
+        visited[v] = True
+        stack.append(v)
+        # --- ここで追加時の処理 ---
+        print(f"Found: {v} (from {u})")
 
 dfs(0, n, graph)
 ```
