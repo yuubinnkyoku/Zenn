@@ -1722,7 +1722,8 @@ def floor_sum(n: int, m: int, a: int, b: int) -> int:
 
     return ans
 ```
-
+##  数え上げ
+まずは判定するアルゴリズムを考える
 # 累積和・動的計画法
 
 ## 累積和、動的計画法（DP）
