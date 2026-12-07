@@ -541,6 +541,9 @@ print(r)
 隣接リスト
 
 単純=同じところを結ぶ複数の辺や再帰的な辺がない
+
+パスグラフ判定→連結成分が、辺の本数+1=点の本数かつ点に繋がる辺の数が2以下
+有向グラフの場合は入る数と出る数を厳しく見る
 ## 入力
 ```python
 n, m = [int(_) for _ in input().split()]
@@ -661,7 +664,7 @@ dfs(0)
 # 戻り値: サイクルの頂点列
 # なければ []
 
-def find_cycle_undirected(n, graph):
+def cycle(n, graph):
     # 0: 未訪問
     # 1: 探索中
     # 2: 探索終了
@@ -721,13 +724,14 @@ def find_cycle_undirected(n, graph):
 ```
 
   - DFS(サイクル検出・復元) 有向グラフ
-
+探索中の頂点に到達したらサイクル
+探索完了してるやつはOK(ただの合流点)
 ```python
 # 有向グラフのサイクル検出・復元
 # 戻り値: サイクルの頂点列
 # なければ []
 
-def find_cycle_directed(n, graph):
+def cycle(n, graph):
     state = [0] * n
     parent = [-1] * n
 
