@@ -765,6 +765,42 @@ def find_cycle_directed(n: int, graph: list[list[int]]) -> list[int]:
 
     return res_cycle[::-1]
 ```
+-  DFS(全サイクル列挙) Functional Graph
+  各頂点の出次数が1
+  ```python
+# 引数:
+#   n: 頂点数
+#   nxt: nxt[u] = 頂点 u から遷移する先の頂点 (0-indexed)
+# 戻り値:
+#   各閉路の頂点リストのリスト（例: [[0, 3], [1, 4]]）
+#   ※ 始点の重複はなく、len(cyc) がそのまま閉路の長さ（周期）になる
+
+def find_all_cycles_functional(n: int, nxt: list[int]) -> list[list[int]]:
+    # 0: 未訪問, 1以上: 何回目の探索(s + 1)で訪れたか
+    visited = [0] * n
+    cycles: list[list[int]] = []
+
+    for s in range(n):
+        if visited[s] != 0:
+            continue
+
+        round_id = s + 1
+        cur = s
+        while visited[cur] == 0:
+            visited[cur] = round_id
+            cur = nxt[cur]
+
+        # 今回の探索中に訪れた頂点に戻ってきた場合のみ新しい閉路
+        if visited[cur] == round_id:
+            cyc = [cur]
+            v = nxt[cur]
+            while v != cur:
+                cyc.append(v)
+                v = nxt[v]
+            cycles.append(cyc)
+
+    return cycles  
+  ```
 - DFS(グリッド)
 ```python
 h, w = [int(_) for _ in input().split()]
@@ -1380,7 +1416,113 @@ for u in reversed(order):
     if p != -1:
         sub_size[p] += sub_size[u]
 ```
+## 強連結成分分解（SCC）
+引数:
+	`n`: 頂点数 (0-indexed)
+	`graph`: 有向グラフの隣接リスト
+戻り値:
+	強連結成分ごとの頂点リスト（トポロジカル順(依存するものが必ず先): 上流 -> 下流）
+```python
+def scc(n: int, graph: list[list[int]]) -> list[list[int]]:
+    now_ord = 0
+    group_num = 0
+    visited: list[int] = []
+    low = [0] * n
+    ord_ = [-1] * n
+    ids = [0] * n
 
+    for s in range(n):
+        if ord_[s] != -1:
+            continue
+
+        ord_[s] = low[s] = now_ord
+        now_ord += 1
+        visited.append(s)
+        stack_v = [s]
+        stack_i = [0]
+
+        while stack_v:
+            v = stack_v[-1]
+            i = stack_i[-1]
+
+            if i < len(graph[v]):
+                stack_i[-1] = i + 1
+                to = graph[v][i]
+                if ord_[to] == -1:
+                    ord_[to] = low[to] = now_ord
+                    now_ord += 1
+                    visited.append(to)
+                    stack_v.append(to)
+                    stack_i.append(0)
+                else:
+                    if ord_[to] < low[v]:
+                        low[v] = ord_[to]
+            else:
+                stack_v.pop()
+                stack_i.pop()
+                if stack_v:
+                    p = stack_v[-1]
+                    if low[v] < low[p]:
+                        low[p] = low[v]
+
+                if low[v] == ord_[v]:
+                    while True:
+                        u = visited.pop()
+                        ord_[u] = n
+                        ids[u] = group_num
+                        if u == v:
+                            break
+                    group_num += 1
+
+    # トポロジカル順（上流 -> 下流）に並べ替えてグループ化
+    groups: list[list[int]] = [[] for _ in range(group_num)]
+    for i in range(n):
+        comp_id = group_num - 1 - ids[i]
+        groups[comp_id].append(i)
+
+    return groups
+```
+基本的な使い方
+```python
+n, m = [int(_) for _ in input().split()]
+graph: list[list[int]] = [[] for _ in range(n)]
+for _ in range(m):
+    u, v = map(int, input().split())
+    graph[u - 1].append(v - 1)
+
+groups = scc(n, graph)
+
+# groups の各要素 comp は 1つの強連結成分を表す頂点リスト
+# comp[0] -> comp[1] -> ... の向きに辺が張られている（DAG順）
+for comp in groups:
+    print(len(comp), comp)
+```
+- SCCどうしのDAGも作りたい場合
+以下のように成分 ID を割り当てる
+```python
+groups = scc(n, graph)
+k = len(groups)
+
+# 各頂点が何番目の強連結成分に属するか
+comp_id = [0] * n
+for idx, comp in enumerate(groups):
+    for v in comp:
+        comp_id[v] = idx
+
+# 強連結成分を1頂点に潰した DAG（多重辺の除去付き）
+dag: list[list[int]] = [[] for _ in range(k)]
+for u in range(n):
+    cu = comp_id[u]
+    for v in graph[u]:
+        cv = comp_id[v]
+        if cu != cv:
+            dag[cu].append(cv)
+
+# 必要なら多重辺を重複排除
+for idx in range(k):
+    if len(dag[idx]) > 1:
+        dag[idx] = sorted(list(set(dag[idx])))
+```
 # 数学・数え上げ
 ## ソート
 ```python
