@@ -660,22 +660,14 @@ dfs(0)
 - DFS(サイクル検出・復元) 無向グラフ
 ```python
 # 無向グラフのサイクル検出・復元
-# 戻り値: サイクルの頂点列
-# なければ []
+# 戻り値: サイクルの頂点列（始点と終点が同じ）、なければ []
 
-def cycle(n, graph):
-    # 0: 未訪問
-    # 1: 探索中
-    # 2: 探索終了
+def find_cycle_undirected(n: int, graph: list[list[int]]) -> list[int]:
+    # 0: 未訪問, 1: 探索中, 2: 探索終了
     state = [0] * n
     parent = [-1] * n
 
-    cycle_start = -1
-    cycle_end = -1
-
-    def dfs(u, p):
-        nonlocal cycle_start, cycle_end
-
+    def dfs(u: int, p: int) -> tuple[int, int]:
         state[u] = 1
 
         for v in graph[u]:
@@ -684,42 +676,41 @@ def cycle(n, graph):
 
             if state[v] == 0:
                 parent[v] = u
-
-                if dfs(v, u):
-                    return True
+                res = dfs(v, u)
+                if res[0] != -1:
+                    return res
 
             elif state[v] == 1:
-                # 探索中の頂点に戻った → サイクル
-                cycle_start = v
-                cycle_end = u
-                return True
+                # 探索中の頂点に戻った -> サイクル
+                return (v, u)
 
         state[u] = 2
-        return False
+        return (-1, -1)
+
+    cycle_start = -1
+    cycle_end = -1
 
     # 非連結グラフにも対応
     for s in range(n):
         if state[s] == 0:
-            if dfs(s, -1):
+            cycle_start, cycle_end = dfs(s, -1)
+            if cycle_start != -1:
                 break
 
     if cycle_start == -1:
         return []
 
-    # cycle_start <- ... <- cycle_end をparentで復元
-    cycle = [cycle_start]
-
+    # cycle_start <- ... <- cycle_end を parent で復元
+    res_cycle = [cycle_start]
     cur = cycle_end
     while cur != cycle_start:
-        cycle.append(cur)
+        res_cycle.append(cur)
         cur = parent[cur]
 
-    cycle.append(cycle_start)
+    res_cycle.append(cycle_start)
 
-    # 順方向にする
-    cycle.reverse()
-
-    return cycle
+    # 順方向にして返す
+    return res_cycle[::-1]
 ```
 
   - DFS(サイクル検出・復元) 有向グラフ
@@ -727,58 +718,52 @@ def cycle(n, graph):
 探索完了してるやつはOK(ただの合流点)
 ```python
 # 有向グラフのサイクル検出・復元
-# 戻り値: サイクルの頂点列
-# なければ []
+# 戻り値: サイクルの頂点列（始点と終点が同じ）、なければ []
 
-def cycles(n, graph):
+def find_cycle_directed(n: int, graph: list[list[int]]) -> list[int]:
+    # 0: 未訪問, 1: 探索中, 2: 探索終了
     state = [0] * n
     parent = [-1] * n
+
+    def dfs(u: int) -> tuple[int, int]:
+        state[u] = 1
+
+        for v in graph[u]:
+            if state[v] == 0:
+                parent[v] = u
+                res = dfs(v)
+                if res[0] != -1:
+                    return res
+
+            elif state[v] == 1:
+                # u -> v で探索中の頂点に戻った
+                return (v, u)
+
+        state[u] = 2
+        return (-1, -1)
 
     cycle_start = -1
     cycle_end = -1
 
-    def dfs(u):
-        nonlocal cycle_start, cycle_end
-
-        state[u] = 1
-
-        for v in graph[u]:
-
-            if state[v] == 0:
-                parent[v] = u
-
-                if dfs(v):
-                    return True
-
-            elif state[v] == 1:
-                # u -> v で探索中の頂点に戻った
-                cycle_start = v
-                cycle_end = u
-                return True
-
-        state[u] = 2
-        return False
-
     # 非連結でも全頂点を見る
     for s in range(n):
         if state[s] == 0:
-            if dfs(s):
+            cycle_start, cycle_end = dfs(s)
+            if cycle_start != -1:
                 break
 
     if cycle_start == -1:
         return []
 
-    cycle = [cycle_start]
-
+    res_cycle = [cycle_start]
     cur = cycle_end
     while cur != cycle_start:
-        cycle.append(cur)
+        res_cycle.append(cur)
         cur = parent[cur]
 
-    cycle.append(cycle_start)
-    cycle.reverse()
+    res_cycle.append(cycle_start)
 
-    return cycle
+    return res_cycle[::-1]
 ```
 - DFS(グリッド)
 ```python
