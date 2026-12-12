@@ -730,7 +730,7 @@ def cycle(n, graph):
 # 戻り値: サイクルの頂点列
 # なければ []
 
-def cycle(n, graph):
+def cycles(n, graph):
     state = [0] * n
     parent = [-1] * n
 
