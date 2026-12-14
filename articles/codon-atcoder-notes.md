@@ -950,22 +950,24 @@ for u, v, w in edges:
 ```python
 INF = 1 << 60
 
-N, M = map(int, input().split())
+n, m = [int(_) for _ in input().split()]
 
-dist = [[INF] * N for _ in range(N)]
+dist = [[INF] * n for _ in range(n)]
 
-for i in range(N):
+for i in range(n):
     dist[i][i] = 0
 
-for _ in range(M):
-    u, v, w = map(int, input().split())
+for _ in range(m):
+    u, v, w = [int(__) for __ in input().split()]
+    u-=1;v-=1
     dist[u][v] = min(dist[u][v], w)
+    dist[v][u] = min(dist[v][u], w)
 
 # 中継地点として使ってよい頂点を
 # 0, 1, 2, ... と1個ずつ増やす
-for k in range(N):
-    for i in range(N):
-        for j in range(N):
+for k in range(n):
+    for i in range(n):
+        for j in range(n):
             if dist[i][k] != INF and dist[k][j] != INF:
                 dist[i][j] = min(dist[i][j],dist[i][k] + dist[k][j])
 ```
@@ -1655,8 +1657,8 @@ def lcm4list(l):
 # 中身tuple
 # Codonのイテレータはリスト化しないといろいろバグりそうなのでlistにしておくと良い
 
+# 同じ文字でも別物として扱うのでlist(sorted(set()))にすればユニークになる
 from itertools import permutations
-# 同じ文字でも別物として扱うのでlist(sorted(set()))にすればいい感じになる
 zyunretu=list(permutations(a)) #並べ替える
 zyunretu2=list(permutations(a, 2)) #2つ選んで並べる
 
