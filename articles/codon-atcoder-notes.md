@@ -586,7 +586,7 @@ def dfs(start, n, graph):
   visited = [False] * n
   stack = [start]
   visited[start] = True
-  print(f"Visit: {start}") 
+  # 訪問時の処理 
 
   while stack:
     u = stack.pop()
@@ -594,8 +594,7 @@ def dfs(start, n, graph):
       if not visited[v]:
         visited[v] = True
         stack.append(v)
-        # --- ここで追加時の処理 ---
-        print(f"Found: {v} (from {u})")
+        # 追加時の処理
 
 dfs(0, n, graph)
 ```
@@ -1416,7 +1415,9 @@ for u in reversed(order):
     if p != -1:
         sub_size[p] += sub_size[u]
 ```
-## 強連結成分分解（SCC）
+## 強連結成分（SCC）分解
+強連結成分…互いに行き来可能な頂点の集合
+無向グラフの場合、ただの連結成分なので普通にDFS/BFSすれば十分
 引数:
 	`n`: 頂点数 (0-indexed)
 	`graph`: 有向グラフの隣接リスト
